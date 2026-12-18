@@ -9,7 +9,7 @@ on:
 env:
   IMAGE_NAME: traineratwot/php
   # Ветка PHP для тегов latest, prod и dev.
-  LATEST_PHP: "8.5"
+  LATEST_PHP: "8.4"
 
 jobs:
   # Нативные раннеры per-arch: amd64 и arm64 параллельно, без QEMU.
