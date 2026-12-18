@@ -68,7 +68,7 @@ jobs:
           retention-days: 1
 
   # Склеиваем amd64 + arm64 в multi-arch теги.
-  # Теги prod / latest / dev — всегда PHP 8.4 (не менять!).
+  # Теги prod / latest / dev — всегда PHP 8.5 (не менять!).
   merge:
     name: Merge ${{ matrix.php }} ${{ matrix.target }}
     runs-on: ubuntu-latest
@@ -110,15 +110,15 @@ jobs:
 
           TAG_ARGS=()
           if [ "$TARGET" = "prod" ]; then
-            if [ "$SHORT" = "8.4" ]; then
-              # legacy-теги: остаются на 8.4, как раньше
+            if [ "$SHORT" = "8.5" ]; then
+              # legacy-теги: используют PHP 8.5
               TAG_ARGS+=(--tag "${IMAGE_NAME}:prod")
               TAG_ARGS+=(--tag "${IMAGE_NAME}:latest")
             fi
             TAG_ARGS+=(--tag "${IMAGE_NAME}:${SHORT}-prod")
             TAG_ARGS+=(--tag "${IMAGE_NAME}:${SHORT}")
           else
-            if [ "$SHORT" = "8.4" ]; then
+            if [ "$SHORT" = "8.5" ]; then
               TAG_ARGS+=(--tag "${IMAGE_NAME}:dev")
             fi
             TAG_ARGS+=(--tag "${IMAGE_NAME}:${SHORT}-dev")

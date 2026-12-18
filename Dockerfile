@@ -3,7 +3,7 @@
 # ============================================================
 # PHP_VERSION пиннится на security-релизы от 2026-12-18:
 #   8.2.37 / 8.4.29 / 8.5.14 / 8.6.1 — 15 CVE, включая 5 критических
-ARG PHP_VERSION=8.4.29
+ARG PHP_VERSION=8.5.14
 FROM php:${PHP_VERSION}-cli-alpine AS base
 ARG PHP_VERSION
 
@@ -61,11 +61,12 @@ RUN apk add --no-cache \
      done \
     && install_pecl() { \
         name="$1"; \
+        url="${2:-https://pecl.php.net/get/${name}}"; \
         for i in 1 2 3 4 5 6 7 8; do \
             echo "pecl ${name}: attempt ${i}"; \
             rm -rf "/tmp/pecl-${name}"; \
             if curl -fsSL --retry 3 --retry-all-errors --retry-delay 2 \
-                    -o "/tmp/${name}.tgz" "https://pecl.php.net/get/${name}" \
+                    -o "/tmp/${name}.tgz" "$url" \
                 && mkdir -p "/tmp/pecl-${name}" \
                 && tar -xzf "/tmp/${name}.tgz" -C "/tmp/pecl-${name}" --strip-components=1 \
                 && (cd "/tmp/pecl-${name}" \
@@ -85,7 +86,12 @@ RUN apk add --no-cache \
         return 1; \
     } \
     && install_pecl redis \
-    && install_pecl imagick \
+    && if php -r 'exit(PHP_VERSION_ID >= 80600 ? 0 : 1);'; then \
+         # Imagick 3.8.1 несовместим с PHP 8.6; фикс #795 принят, но ещё не выпущен в PECL.
+         install_pecl imagick "https://github.com/Imagick/imagick/archive/6e058f221ce6e51173608b99da6e47e45b621934.tar.gz"; \
+       else \
+         install_pecl imagick; \
+       fi \
     && install_pecl swoole \
     && install_pecl opentelemetry \
     && install_pecl protobuf \
@@ -149,11 +155,17 @@ RUN apk add --no-cache \
         busybox-extras
 
 RUN apk add --no-cache --virtual .xdebug-build-deps $PHPIZE_DEPS linux-headers \
+    && if php -r 'exit(PHP_VERSION_ID >= 80600 ? 0 : 1);'; then \
+         # Для PHP 8.6 нужен Xdebug 3.6; стабильный 3.5.3 поддерживает PHP только до 8.5.
+         xdebug_url="https://github.com/xdebug/xdebug/archive/61a5212380bbd6f4f173ac4b869ba43fc8f5168f.tar.gz"; \
+       else \
+         xdebug_url="https://pecl.php.net/get/xdebug"; \
+       fi \
     && for i in 1 2 3 4 5 6 7 8; do \
          echo "pecl xdebug: attempt ${i}"; \
          rm -rf /tmp/pecl-xdebug; \
          if curl -fsSL --retry 3 --retry-all-errors --retry-delay 2 \
-                 -o /tmp/xdebug.tgz https://pecl.php.net/get/xdebug \
+                 -o /tmp/xdebug.tgz "$xdebug_url" \
              && mkdir -p /tmp/pecl-xdebug \
              && tar -xzf /tmp/xdebug.tgz -C /tmp/pecl-xdebug --strip-components=1 \
              && (cd /tmp/pecl-xdebug \

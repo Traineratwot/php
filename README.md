@@ -7,23 +7,23 @@ Security baseline: PHP releases from 2026-12-18 fix 15 CVEs, including 5 critica
 | PHP | Base image | Status |
 |---|---|---|
 | 8.2 | `php:8.2.37-cli-alpine` | supported (EOL 2026-12-31) |
-| 8.4 | `php:8.4.29-cli-alpine` | default |
-| 8.5 | `php:8.5.14-cli-alpine` | supported |
+| 8.4 | `php:8.4.29-cli-alpine` | supported |
+| 8.5 | `php:8.5.14-cli-alpine` | default |
 | 8.6 | `php:8.6.1-cli-alpine` | current |
 
 ## Tags
 
 | Tag | PHP | Target | Description |
 |---|---|---|---|
-| `traineratwot/php:latest` | **8.4** | `prod` | Alias for `prod` (default) |
-| `traineratwot/php:prod` | **8.4** | `prod` | Production (opcache JIT) |
-| `traineratwot/php:dev` | **8.4** | `dev` | Dev tools + Xdebug |
-| `traineratwot/php:8.4` / `8.4-prod` | 8.4 | `prod` | Same as `prod` |
-| `traineratwot/php:8.4-dev` | 8.4 | `dev` | Same as `dev` |
+| `traineratwot/php:latest` | **8.5** | `prod` | Alias for `prod` (default) |
+| `traineratwot/php:prod` | **8.5** | `prod` | Production (opcache JIT) |
+| `traineratwot/php:dev` | **8.5** | `dev` | Dev tools + Xdebug |
+| `traineratwot/php:8.4` / `8.4-prod` | 8.4 | `prod` | Production |
+| `traineratwot/php:8.4-dev` | 8.4 | `dev` | Dev tools + Xdebug |
 | `traineratwot/php:8.2` / `8.2-prod` | 8.2 | `prod` | Production |
 | `traineratwot/php:8.2-dev` | 8.2 | `dev` | Dev tools + Xdebug |
-| `traineratwot/php:8.5` / `8.5-prod` | 8.5 | `prod` | Production |
-| `traineratwot/php:8.5-dev` | 8.5 | `dev` | Dev tools + Xdebug |
+| `traineratwot/php:8.5` / `8.5-prod` | 8.5 | `prod` | Same as `prod` |
+| `traineratwot/php:8.5-dev` | 8.5 | `dev` | Same as `dev` |
 | `traineratwot/php:8.6` / `8.6-prod` | 8.6 | `prod` | Production |
 | `traineratwot/php:8.6-dev` | 8.6 | `dev` | Dev tools + Xdebug |
 
@@ -32,6 +32,8 @@ Security baseline: PHP releases from 2026-12-18 fix 15 CVEs, including 5 critica
 Built-in: `pdo_pgsql`, `pgsql`, `pdo_mysql`, `mysqli`, `mbstring`, `exif`, `pcntl`, `bcmath`, `gd`, `opcache`, `zip`, `intl`, `xml`, `soap`, `sockets`
 
 PECL: `redis`, `imagick`, `swoole`, `opentelemetry`, `protobuf` (+ `xdebug` in dev)
+
+For PHP 8.6, Imagick and Xdebug are built from pinned upstream commits with PHP 8.6 support until new PECL releases are published.
 
 Composer 2 is available at `/usr/bin/composer`.
 
@@ -69,12 +71,12 @@ Platforms: `linux/amd64`, `linux/arm64`.
 ### Local build (optional)
 
 Always pass `BUILD_DATE` so `/version` is written and Docker cache is invalidated.
-Pass `PHP_VERSION` to pick the line (default is 8.4.29):
+Pass `PHP_VERSION` to pick the line (default is 8.5.14):
 
 ```bash
 BUILD_DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
-# 8.4 (default, produces prod/latest/dev)
+# 8.5 (default, produces prod/latest/dev)
 docker buildx build --platform linux/amd64,linux/arm64 \
   --build-arg BUILD_DATE="$BUILD_DATE" \
   --target prod --tag traineratwot/php:prod --tag traineratwot/php:latest \
@@ -96,15 +98,15 @@ docker buildx build --platform linux/amd64,linux/arm64 \
   --target dev --tag traineratwot/php:8.2-dev \
   --push .
 
-# 8.5
+# 8.4
 docker buildx build --platform linux/amd64,linux/arm64 \
-  --build-arg PHP_VERSION=8.5.14 --build-arg BUILD_DATE="$BUILD_DATE" \
-  --target prod --tag traineratwot/php:8.5-prod --tag traineratwot/php:8.5 \
+  --build-arg PHP_VERSION=8.4.29 --build-arg BUILD_DATE="$BUILD_DATE" \
+  --target prod --tag traineratwot/php:8.4-prod --tag traineratwot/php:8.4 \
   --push .
 
 docker buildx build --platform linux/amd64,linux/arm64 \
-  --build-arg PHP_VERSION=8.5.14 --build-arg BUILD_DATE="$BUILD_DATE" \
-  --target dev --tag traineratwot/php:8.5-dev \
+  --build-arg PHP_VERSION=8.4.29 --build-arg BUILD_DATE="$BUILD_DATE" \
+  --target dev --tag traineratwot/php:8.4-dev \
   --push .
 
 # 8.6
