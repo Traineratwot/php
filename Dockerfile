@@ -1,9 +1,9 @@
 # ============================================================
 # STAGE: base — общая база для prod и dev
 # ============================================================
-# PHP_VERSION пиннится на security-релизы:
-#   8.2.35 / 8.4.27 / 8.5.12 — fix CVE-2026-109618, CVE-2026-109619
-ARG PHP_VERSION=8.4.27
+# PHP_VERSION пиннится на security-релизы от 2026-12-18:
+#   8.2.37 / 8.4.29 / 8.5.14 / 8.6.1 — 15 CVE, включая 5 критических
+ARG PHP_VERSION=8.4.29
 FROM php:${PHP_VERSION}-cli-alpine AS base
 ARG PHP_VERSION
 
@@ -97,7 +97,7 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 # BUILD_DATE передаётся из CI. Объявляется и используется только здесь,
 # чтобы смена даты не сбивала cache тяжёлых слоёв выше.
-# cat /version — UTC ISO-8601; дата >= 2026-10-21 = security-фикс PHP.
+# cat /version — UTC ISO-8601; дата >= 2026-12-18 = security-фикс PHP.
 ARG BUILD_DATE=unknown
 RUN printf '%s\n' "${BUILD_DATE}" > /version
 LABEL org.opencontainers.image.created="${BUILD_DATE}"
@@ -110,7 +110,7 @@ WORKDIR /app
 FROM base AS prod
 ARG PHP_VERSION
 
-LABEL description="PHP ${PHP_VERSION} Alpine — production base image (CVE-2026-109618/CVE-2026-109619 fixed)"
+LABEL description="PHP ${PHP_VERSION} Alpine — production base image (security fixes through 2026-12-18)"
 
 RUN { \
         echo 'opcache.enable=1'; \
@@ -133,7 +133,7 @@ CMD ["php", "-a"]
 FROM base AS dev
 ARG PHP_VERSION
 
-LABEL description="PHP ${PHP_VERSION} Alpine — development base image with Xdebug & tools (CVE-2026-109618/CVE-2026-109619 fixed)"
+LABEL description="PHP ${PHP_VERSION} Alpine — development base image with Xdebug & tools (security fixes through 2026-12-18)"
 
 RUN apk add --no-cache \
         procps \

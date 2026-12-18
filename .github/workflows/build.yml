@@ -12,14 +12,14 @@ env:
 jobs:
   # Нативные раннеры per-arch: amd64 и arm64 параллельно, без QEMU.
   # QEMU arm64 даёт ~5–10× замедление — поэтому 30+ минут.
-  # Матрица: PHP 8.2 / 8.4 / 8.5 (security-релизы CVE-2026-109618/109619).
+  # Матрица: PHP 8.2 / 8.4 / 8.5 / 8.6 (security-релизы от 2026-12-18).
   build:
     name: ${{ matrix.php }} ${{ matrix.target }} / ${{ matrix.platform }}
     runs-on: ${{ matrix.platform == 'linux/arm64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
     strategy:
       fail-fast: false
       matrix:
-        php: ["8.2.35", "8.4.27", "8.5.12"]
+        php: ["8.2.37", "8.4.29", "8.5.14", "8.6.1"]
         target: [prod, dev]
         platform: [linux/amd64, linux/arm64]
     steps:
@@ -76,7 +76,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ["8.2.35", "8.4.27", "8.5.12"]
+        php: ["8.2.37", "8.4.29", "8.5.14", "8.6.1"]
         target: [prod, dev]
     steps:
       - name: Download digests
@@ -105,7 +105,7 @@ jobs:
           # digest-файлы названы как <sha256-hex> — нужен полный ref image@sha256:hex
           SOURCES="$(printf "${IMAGE_NAME}@sha256:%s " *)"
 
-          # 8.2.35 -> 8.2, 8.4.27 -> 8.4, 8.5.12 -> 8.5
+          # 8.2.37 -> 8.2, 8.4.29 -> 8.4, 8.5.14 -> 8.5, 8.6.1 -> 8.6
           SHORT="${PHP%.*}"
 
           TAG_ARGS=()

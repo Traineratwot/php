@@ -2,13 +2,14 @@
 
 PHP Alpine base images for Ay-tour (prod + dev).
 
-Security baseline: CVE-2026-109618 / CVE-2026-109619 (unauthenticated RCE) fixed in all builds.
+Security baseline: PHP releases from 2026-12-18 fix 15 CVEs, including 5 critical vulnerabilities, in all builds.
 
 | PHP | Base image | Status |
 |---|---|---|
-| 8.2 | `php:8.2.35-cli-alpine` | supported (EOL 2026-12-31) |
-| 8.4 | `php:8.4.27-cli-alpine` | default |
-| 8.5 | `php:8.5.12-cli-alpine` | current |
+| 8.2 | `php:8.2.37-cli-alpine` | supported (EOL 2026-12-31) |
+| 8.4 | `php:8.4.29-cli-alpine` | default |
+| 8.5 | `php:8.5.14-cli-alpine` | supported |
+| 8.6 | `php:8.6.1-cli-alpine` | current |
 
 ## Tags
 
@@ -23,6 +24,8 @@ Security baseline: CVE-2026-109618 / CVE-2026-109619 (unauthenticated RCE) fixed
 | `traineratwot/php:8.2-dev` | 8.2 | `dev` | Dev tools + Xdebug |
 | `traineratwot/php:8.5` / `8.5-prod` | 8.5 | `prod` | Production |
 | `traineratwot/php:8.5-dev` | 8.5 | `dev` | Dev tools + Xdebug |
+| `traineratwot/php:8.6` / `8.6-prod` | 8.6 | `prod` | Production |
+| `traineratwot/php:8.6-dev` | 8.6 | `dev` | Dev tools + Xdebug |
 
 ## Extensions
 
@@ -38,15 +41,15 @@ Each image contains `/version` — UTC ISO-8601 build timestamp:
 
 ```bash
 cat /version
-# 2026-10-21T17:30:00Z
+# 2026-12-18T17:30:00Z
 ```
 
 In child images use it to verify the base was rebuilt after a security fix:
 
 ```dockerfile
-# fail the build if the base is older than the PHP security release 2026-10-21
+# fail the build if the base is older than the PHP security release 2026-12-18
 RUN case "$(cat /version)" in \
-      2026-10-2[1-9]*|2026-1[1-9]*|202[7-9]*|20[3-9]*) ;; \
+      2026-12-1[89]*|2026-12-2[0-9]*|2026-12-3[01]*|202[7-9]*|20[3-9]*) ;; \
       *) echo "base image too old: $(cat /version)" >&2; exit 1 ;; \
     esac
 ```
@@ -66,7 +69,7 @@ Platforms: `linux/amd64`, `linux/arm64`.
 ### Local build (optional)
 
 Always pass `BUILD_DATE` so `/version` is written and Docker cache is invalidated.
-Pass `PHP_VERSION` to pick the line (default is 8.4.27):
+Pass `PHP_VERSION` to pick the line (default is 8.4.29):
 
 ```bash
 BUILD_DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
@@ -84,24 +87,35 @@ docker buildx build --platform linux/amd64,linux/arm64 \
 
 # 8.2
 docker buildx build --platform linux/amd64,linux/arm64 \
-  --build-arg PHP_VERSION=8.2.35 --build-arg BUILD_DATE="$BUILD_DATE" \
+  --build-arg PHP_VERSION=8.2.37 --build-arg BUILD_DATE="$BUILD_DATE" \
   --target prod --tag traineratwot/php:8.2-prod --tag traineratwot/php:8.2 \
   --push .
 
 docker buildx build --platform linux/amd64,linux/arm64 \
-  --build-arg PHP_VERSION=8.2.35 --build-arg BUILD_DATE="$BUILD_DATE" \
+  --build-arg PHP_VERSION=8.2.37 --build-arg BUILD_DATE="$BUILD_DATE" \
   --target dev --tag traineratwot/php:8.2-dev \
   --push .
 
 # 8.5
 docker buildx build --platform linux/amd64,linux/arm64 \
-  --build-arg PHP_VERSION=8.5.12 --build-arg BUILD_DATE="$BUILD_DATE" \
+  --build-arg PHP_VERSION=8.5.14 --build-arg BUILD_DATE="$BUILD_DATE" \
   --target prod --tag traineratwot/php:8.5-prod --tag traineratwot/php:8.5 \
   --push .
 
 docker buildx build --platform linux/amd64,linux/arm64 \
-  --build-arg PHP_VERSION=8.5.12 --build-arg BUILD_DATE="$BUILD_DATE" \
+  --build-arg PHP_VERSION=8.5.14 --build-arg BUILD_DATE="$BUILD_DATE" \
   --target dev --tag traineratwot/php:8.5-dev \
+  --push .
+
+# 8.6
+docker buildx build --platform linux/amd64,linux/arm64 \
+  --build-arg PHP_VERSION=8.6.1 --build-arg BUILD_DATE="$BUILD_DATE" \
+  --target prod --tag traineratwot/php:8.6-prod --tag traineratwot/php:8.6 \
+  --push .
+
+docker buildx build --platform linux/amd64,linux/arm64 \
+  --build-arg PHP_VERSION=8.6.1 --build-arg BUILD_DATE="$BUILD_DATE" \
+  --target dev --tag traineratwot/php:8.6-dev \
   --push .
 ```
 
