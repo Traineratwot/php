@@ -33,7 +33,7 @@ Built-in: `pdo_pgsql`, `pgsql`, `pdo_mysql`, `mysqli`, `mbstring`, `exif`, `pcnt
 
 PECL: `redis`, `imagick`, `swoole`, `opentelemetry`, `protobuf` (+ `xdebug` in dev)
 
-For PHP 8.6, Imagick and Xdebug are built from pinned upstream commits with PHP 8.6 support until new PECL releases are published.
+For PHP 8.6, Imagick, Swoole (compatibility PR #6163), and Xdebug are built from pinned upstream commits with PHP 8.6 support until compatible PECL releases are published.
 
 Composer 2 is available at `/usr/bin/composer`.
 

@@ -8,6 +8,8 @@ on:
 
 env:
   IMAGE_NAME: traineratwot/php
+  # Ветка PHP для тегов latest, prod и dev.
+  LATEST_PHP: "8.5"
 
 jobs:
   # Нативные раннеры per-arch: amd64 и arm64 параллельно, без QEMU.
@@ -68,7 +70,7 @@ jobs:
           retention-days: 1
 
   # Склеиваем amd64 + arm64 в multi-arch теги.
-  # Теги prod / latest / dev — всегда PHP 8.5 (не менять!).
+  # Ветка PHP для тегов prod / latest / dev задаётся переменной LATEST_PHP.
   merge:
     name: Merge ${{ matrix.php }} ${{ matrix.target }}
     runs-on: ubuntu-latest
@@ -110,15 +112,15 @@ jobs:
 
           TAG_ARGS=()
           if [ "$TARGET" = "prod" ]; then
-            if [ "$SHORT" = "8.5" ]; then
-              # legacy-теги: используют PHP 8.5
+            if [ "$SHORT" = "$LATEST_PHP" ]; then
+              # legacy-теги используют версию из LATEST_PHP
               TAG_ARGS+=(--tag "${IMAGE_NAME}:prod")
               TAG_ARGS+=(--tag "${IMAGE_NAME}:latest")
             fi
             TAG_ARGS+=(--tag "${IMAGE_NAME}:${SHORT}-prod")
             TAG_ARGS+=(--tag "${IMAGE_NAME}:${SHORT}")
           else
-            if [ "$SHORT" = "8.5" ]; then
+            if [ "$SHORT" = "$LATEST_PHP" ]; then
               TAG_ARGS+=(--tag "${IMAGE_NAME}:dev")
             fi
             TAG_ARGS+=(--tag "${IMAGE_NAME}:${SHORT}-dev")

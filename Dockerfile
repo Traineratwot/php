@@ -87,12 +87,13 @@ RUN apk add --no-cache \
     } \
     && install_pecl redis \
     && if php -r 'exit(PHP_VERSION_ID >= 80600 ? 0 : 1);'; then \
-         # Imagick 3.8.1 несовместим с PHP 8.6; фикс #795 принят, но ещё не выпущен в PECL.
+         # Imagick #795 принят, но не выпущен; Swoole #6163 добавляет поддержку PHP 8.6.
          install_pecl imagick "https://github.com/Imagick/imagick/archive/6e058f221ce6e51173608b99da6e47e45b621934.tar.gz"; \
+         install_pecl swoole "https://github.com/swoole/swoole-src/archive/564b4e01f7b0f0cb297935d700eb0e9508235129.tar.gz"; \
        else \
          install_pecl imagick; \
+         install_pecl swoole; \
        fi \
-    && install_pecl swoole \
     && install_pecl opentelemetry \
     && install_pecl protobuf \
     && docker-php-ext-enable redis imagick swoole opentelemetry protobuf \
